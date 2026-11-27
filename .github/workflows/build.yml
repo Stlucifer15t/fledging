@@ -1,0 +1,50 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Reassemble libmain.so from chunks
+        run: cat lib/arm64-v8a/libmain.so.part.* > lib/arm64-v8a/libmain.so
+
+      - name: Download apktool
+        run: |
+          curl -fsSL -o apktool.jar https://bitbucket.org/iBotPeaches/apktool/downloads/apktool_2.9.1.jar
+          java -jar apktool.jar --version
+
+      - name: Build APK
+        run: java -jar apktool.jar b -o Bloodlines-mod.apk .
+
+      - name: Generate debug keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Sign APK
+        run: jarsigner -verbose -sigalg SHA1withRSA -digestalg SHA1 \
+          -keystore debug.keystore -storepass android -keypass android \
+          Bloodlines-mod.apk androiddebugkey
+
+      - name: Verify signature
+        run: jarsigner -verify -verbose -certs Bloodlines-mod.apk | head -20
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bloodlines-mod
+          path: Bloodlines-mod.apk
+          retention-days: 7
