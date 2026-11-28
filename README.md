@@ -21,15 +21,32 @@ Trigger the build manually from the **Actions** tab → "Build APK" → **Run wo
 
 The existing import flow (`DriverManager.pick`, `useBuiltin`, `label`, `customSelected`) is reused as-is and already accepts any ARM64 `.so` with a `meta.json` — so importing `libvulkan_panfrost.so` works at the app layer.
 
-## What is NOT implemented (needs native rebuild)
+## Native patch (libmain.so)
 
-`libmain.so` has **no PanVK path** — the native driver choice is hard-coded to `0 system / 1–3 Turnip` (all Adreno). Making the renderer `dlopen libvulkan_panfrost.so` at launch with automatic fallback requires rebuilding `libmain.so` with the Android NDK. Not done here (no NDK on this host).
+`libmain.so` originally hard-gated custom-driver loading to Adreno GPUs: the custom driver path (slot 4, loaded from `drivers/custom/`) was inside a `choice != 0` branch and required `GPU ID >= 0x258` (Adreno 6xx+), a `.bss` flag that is always zero, and other vendor gates. On Mali-G52 the driver choice resolves to `0` (system), so the custom driver was never loaded.
+
+`tools/patch_native.py` NOPs five AArch64 branch instructions in `libmain.so` to remove those gates:
+- `0x193a704` — enter the driver-loading path even when choice==0
+- `0x193a860`, `0x193a87c`, `0x193a88c`, `0x193a8a0` — remove custom-pending / .bss / GPU-flag / GPU-ID gates
+
+The patched `libmain.so` (split into 3 chunks under Git's 100 MB file limit) is included in `lib/arm64-v8a/`; the workflow reassembles it before building. **Fallback to the system driver is retained** (the existing "custom load failed → restore built-in" path is untouched).
+
+This is a best-effort binary patch of a stripped native library — it has NOT been run on a device. See `FINDINGS.md` for the unverified items.
 
 ## Test checklist (Mali-G52 + PanVK)
 
 See `FINDINGS.md` — import a PanVK ZIP, restart, verify active driver in settings, compare `renderRes`/`fpsLimit`/`gfxApi` for FPS.
 
-## Rebuild locally (x86_64 host with Android SDK build-tools)
+## Rebuild locally (x86_64 host)
+
+```bash
+python3 tools/patch_native.py   # patches libmain.so (needs capstone + pyelftools)
+apktool b -o app.apk <decoded_dir>
+```
+
+Sign with your own **release** keystore (never the debug key).
+
+Old notes:
 
 ```bash
 apktool b -o Bloodlines-mod.apk <decoded_dir>

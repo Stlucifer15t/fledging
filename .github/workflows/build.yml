@@ -1,4 +1,4 @@
-name: Build APK
+name: Build Release APK
 
 on:
   push:
@@ -16,7 +16,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Reassemble libmain.so from chunks
+      - name: Reassemble patched libmain.so from chunks
         run: cat lib/arm64-v8a/libmain.so.part.* > lib/arm64-v8a/libmain.so
 
       - name: Download apktool
@@ -25,26 +25,43 @@ jobs:
           java -jar apktool.jar --version
 
       - name: Build APK
-        run: java -jar apktool.jar b -o Bloodlines-mod.apk .
+        run: java -jar apktool.jar b -o Bloodlines-unsigned.apk .
 
-      - name: Generate debug keystore
+      - name: Set up release signing key
+        id: signing
+        env:
+          KS_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
         run: |
-          keytool -genkeypair -v \
-            -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > release.keystore
+            echo "alias=$KS_ALIAS" >> $GITHUB_OUTPUT
+            echo "using user-provided release keystore"
+          else
+            echo "::warning::No release keystore secrets configured; generating a one-off signing key for this build."
+            keytool -genkeypair -v \
+              -keystore release.keystore -storepass release2026 -alias release -keypass release2026 \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=fledging release,O=fledging,C=US"
+            echo "alias=release" >> $GITHUB_OUTPUT
+          fi
 
-      - name: Sign APK
-        run: jarsigner -verbose -sigalg SHA1withRSA -digestalg SHA1 \
-          -keystore debug.keystore -storepass android -keypass android \
-          Bloodlines-mod.apk androiddebugkey
+      - name: Sign APK (release)
+        env:
+          KS_PASS: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          PASS="${KS_PASS:-release2026}"
+          ALIAS="${{ steps.signing.outputs.alias }}"
+          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA256 \
+            -keystore release.keystore -storepass "$PASS" -keypass "$PASS" \
+            Bloodlines-unsigned.apk "$ALIAS"
+          jarsigner -verify -verbose -certs Bloodlines-unsigned.apk | head -20
+          mv Bloodlines-unsigned.apk Bloodlines-release.apk
 
-      - name: Verify signature
-        run: jarsigner -verify -verbose -certs Bloodlines-mod.apk | head -20
-
-      - name: Upload APK artifact
+      - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Bloodlines-mod
-          path: Bloodlines-mod.apk
-          retention-days: 7
+          name: Bloodlines-release
+          path: Bloodlines-release.apk
+          retention-days: 30
