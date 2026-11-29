@@ -15094,13 +15094,7 @@
 
     if-nez v2, :cond_8
 
-    invoke-static {}, Lorg/libsdl/app/PortMenuView;->activeDriver()I
-
-    move-result v2
-
-    if-nez v2, :cond_8
-
-    goto/16 :goto_8
+    const/4 v2, 0x1
 
     :cond_8
     const/4 v2, 0x0

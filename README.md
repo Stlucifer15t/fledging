@@ -12,6 +12,16 @@ Reported on Mali-G52: system Vulkan 6–15 fps, OpenGL ES 20–30 fps (flickerin
 
 All are still adjustable in Settings → Graphics. Also fixed a smali bug in `DriverManager.removeCustom` where the exception object was passed as the Toast duration (would throw `VerifyError`).
 
+
+## Where to import a driver (important)
+
+The import entry appears in **Settings → Graphics** only while the renderer is **Vulkan** (the driver system is Vulkan-only):
+- `Import driver ZIP...` → file picker (choose a ZIP containing `meta.json` + `libvulkan_panfrost.so`)
+- `Driver: <name>` shows the active imported driver
+- `Use driver from APK` / `Remove driver` to switch back or clear
+
+In this build the two visibility gates were removed: `turnipMenuAvailable()` now always returns true (native reported `driverCapable=0` on Mali, hiding the row), and the `vkDriver==Auto && activeDriver==0` early-return was removed. So select Renderer = Vulkan in Settings → Graphics and the import row will be there. Vulkan/PanVK is required to use the imported driver — OpenGL ES does not load custom Vulkan drivers.
+
 ## How the build works (GitHub Actions)
 
 This host is aarch64, so it cannot run apktool's x86-64 `aapt2` (SIGILL) or git-lfs. The APK is therefore built in **GitHub Actions** on an `ubuntu-latest` (x86_64) runner via `.github/workflows/build.yml`.
