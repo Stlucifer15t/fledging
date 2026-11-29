@@ -39,6 +39,11 @@ Native patches retained: system-driver gate intact (no crash when choosing Vulka
 
 Device logcat showed `renderer: Vulkan (saved choice; Vulkan possible)` then no further app logs (blank screen) — native system Vulkan stalls on Mali-G52. Root cause: the perf migration set `gfxApi=1` but native reads the *saved renderer choice* `gfxSet` from prefs, which still held Vulkan. v0.7.1 bumps perf_ver 1->2 (so it re-runs on existing installs) and sets `gfxSet=1` so native boots OpenGL ES, the renderer known to work (20-30 fps). Vulkan remains selectable in Settings for PanVK.
 
+
+## v0.7.4: fix GLES black screen
+
+Device debugging (SDLThread at 88% CPU, black surface, logcat `renderer: GLES`) traced the stall to the 4 NOPs inside `createGlesv`: they forced calls to `0x1939c90`, which loads `libvulkan.so` (`adb` native disasm confirmed), corrupting the GLES init path. Restored those 4 branches to original; kept the driver-choice trampoline (choice 4 only when a custom driver is present), system gate intact, import marker removal, gfxSet=1 GLES default, renderRes=Native.
+
 ## Where to import a driver (important)
 
 The import entry appears in **Settings → Graphics** only while the renderer is **Vulkan** (the driver system is Vulkan-only):
