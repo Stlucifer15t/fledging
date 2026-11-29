@@ -40,9 +40,20 @@ Native patches retained: system-driver gate intact (no crash when choosing Vulka
 Device logcat showed `renderer: Vulkan (saved choice; Vulkan possible)` then no further app logs (blank screen) — native system Vulkan stalls on Mali-G52. Root cause: the perf migration set `gfxApi=1` but native reads the *saved renderer choice* `gfxSet` from prefs, which still held Vulkan. v0.7.1 bumps perf_ver 1->2 (so it re-runs on existing installs) and sets `gfxSet=1` so native boots OpenGL ES, the renderer known to work (20-30 fps). Vulkan remains selectable in Settings for PanVK.
 
 
-## v0.7.4: fix GLES black screen
+## v0.8.0 — final, evidence-backed build
 
-Device debugging (SDLThread at 88% CPU, black surface, logcat `renderer: GLES`) traced the stall to the 4 NOPs inside `createGlesv`: they forced calls to `0x1939c90`, which loads `libvulkan.so` (`adb` native disasm confirmed), corrupting the GLES init path. Restored those 4 branches to original; kept the driver-choice trampoline (choice 4 only when a custom driver is present), system gate intact, import marker removal, gfxSet=1 GLES default, renderRes=Native.
+Device logcat on the Mali-G52 target established:
+- `renderer: GLES (saved choice)` is needed — system Vulkan stalls on this device, so `gfxSet=1` + perf_ver bump forces OpenGL ES (the renderer that gives 20–30 fps).
+- A `driver_custom.pending` marker created at import time made `GraphicsRecovery` call `useBuiltin()` on every boot, disabling imported drivers — removed.
+- The blank screens seen during debugging were caused by the game path being wiped by repeated reinstalls (`game files not found in /sdcard/Vampire`), not by renderer code. No further native changes were made on that hypothesis.
+
+### Fixes in this build
+- Java: generic PanVK driver import (`Import driver ZIP...`), `removeCustom` / `Remove driver`, `turnipMenuAvailable()` always true, early-return gate removed, GLES default via `gfxSet=1` (perf_ver 1->2 so it re-applies), GLES-safe renderRes=Native, import-time recovery marker removed.
+- Native: exactly one patch — driver-choice trampoline returns choice 4 only when a real custom driver (slot 4) exists, so a PanVK driver can be selected on Mali. All other native bytes are pristine (original `adrenotools_open_libvulkan` loader retained; `libvulkan.so` loader calls untouched).
+- Release-signed with a stable keystore (GitHub Secrets), v1+v2+v3.
+
+### Device setup still required
+Set the game folder in the app: "Use a folder with the game" -> select the folder containing `Vampire`, `Unofficial_Patch`, `Bin`, `lift_mods`, and grant file access. This is not something the APK can fix.
 
 ## Where to import a driver (important)
 
