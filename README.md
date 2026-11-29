@@ -1,4 +1,4 @@
-# fledging (v0.7.0, versionCode 523)
+# fledging (v0.7.1, versionCode 524)
 
 PanVK (Mesa Panfrost Vulkan) driver support and fixes for the Bloodlines-v0.6.2 Android port (package `com.vtmb.lift`, Mali-G52 target).
 
@@ -33,6 +33,11 @@ Device logcat (TECNO CK6, Mali-G52 MC2) proved:
 - The user's PanVK ZIPs declare `"Generic adrenotools package"` — i.e. the original `adrenotools_open_libvulkan` loader is designed to load them. Therefore the experimental generic `dlopen` trampoline was reverted; the original loader call (`blr x21` at 0x193b46c) is restored.
 
 Native patches retained: system-driver gate intact (no crash when choosing Vulkan), Adreno-vendor gates NOPed, choice trampoline returns 4 only when a real custom driver is present, and `cl_v_image_quality 2 -> 0` FPS patch. `tools/patch_native.py` reproduces all patches.
+
+
+## v0.7.1: fix blank screen (force OpenGL ES)
+
+Device logcat showed `renderer: Vulkan (saved choice; Vulkan possible)` then no further app logs (blank screen) — native system Vulkan stalls on Mali-G52. Root cause: the perf migration set `gfxApi=1` but native reads the *saved renderer choice* `gfxSet` from prefs, which still held Vulkan. v0.7.1 bumps perf_ver 1->2 (so it re-runs on existing installs) and sets `gfxSet=1` so native boots OpenGL ES, the renderer known to work (20-30 fps). Vulkan remains selectable in Settings for PanVK.
 
 ## Where to import a driver (important)
 

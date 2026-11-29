@@ -3160,7 +3160,7 @@
 
     move-result v0
 
-    const/4 v8, 0x1
+    const/4 v8, 0x2
 
     if-ge v0, v8, :cond_perf_done
 
@@ -3194,9 +3194,17 @@
 
     move-result-object v0
 
+    const-string v9, "gfxSet"
+
+    const/high16 v12, 0x3f800000    # 1.0f -> OpenGL ES (saved renderer choice for native)
+
+    invoke-interface {v0, v9, v12}, Landroid/content/SharedPreferences$Editor;->putFloat(Ljava/lang/String;F)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
     const-string v9, "perf_ver"
 
-    const/4 v12, 0x1
+    const/4 v12, 0x2
 
     invoke-interface {v0, v9, v12}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
 
