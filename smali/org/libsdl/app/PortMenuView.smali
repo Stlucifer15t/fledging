@@ -3149,6 +3149,9 @@
 
     invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
+    :cond_12
+    sput-object p0, Lorg/libsdl/app/PortMenuView;->sInstance:Lorg/libsdl/app/PortMenuView;
+
     const-string v0, "perf_ver"
 
     const/4 v8, 0x0
@@ -3202,8 +3205,6 @@
     invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
     :cond_perf_done
-    :cond_12
-    sput-object p0, Lorg/libsdl/app/PortMenuView;->sInstance:Lorg/libsdl/app/PortMenuView;
 
     const-string v0, "monitor"
 
