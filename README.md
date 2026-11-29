@@ -1,4 +1,4 @@
-# fledging (v0.6.8, versionCode 521)
+# fledging (v0.6.9, versionCode 522)
 
 PanVK (Mesa Panfrost Vulkan) driver support and fixes for the Bloodlines-v0.6.2 Android port (package `com.vtmb.lift`, Mali-G52 target).
 
@@ -24,6 +24,11 @@ Replaced the Adreno-only `adrenotools_open_libvulkan` call (at `0x193b46c`) with
 Debug pass found and fixed two bugs in the v0.6.7 loader: (1) the call-site args x3/x4/x5 are already `char*` (the caller extracts them from libc++ std::string), so the trampoline's second extraction produced garbage — removed; (2) the snprintf buffer overlapped saved registers — enlarged stack frame. Format strings moved past the code.
 
 FPS fix applied: native default `cl_v_image_quality 2` -> `0` (Low: bilinear 16-bit), a one-byte patch at `0x832bf5`. Combined with the earlier renderRes=720p, fpsLimit=30, GLES defaults. `tools/patch_native.py` reproduces all native patches.
+
+
+## v0.6.9: remove import-time recovery marker (critical fix)
+
+Device logs showed `GraphicsRecovery.prepare() -> DriverManager.useBuiltin()` at every startup and `driver choice 0 (system)`. Root cause: v0.6.6 added creation of `driver_custom.pending` at import time, but that marker is a CRASH-recovery flag — its presence makes the next launch reset to the system driver. So the imported PanVK driver was disabled before native could load it, and settings appeared stuck. Removed the import-time marker creation; native creates the marker itself when it actually attempts a load.
 
 ## Where to import a driver (important)
 
