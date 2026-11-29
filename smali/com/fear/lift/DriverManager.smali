@@ -311,6 +311,20 @@
 
     invoke-static {p0, v1}, Lcom/fear/lift/DriverManager;->write(Landroid/content/Context;Ljava/util/Properties;)V
 
+    new-instance v2, Ljava/io/File;
+
+    invoke-virtual {p0}, Landroid/app/Activity;->getFilesDir()Ljava/io/File;
+
+    move-result-object v3
+
+    const-string v4, "driver_custom.pending"
+
+    invoke-direct {v2, v3, v4}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    invoke-virtual {v2}, Ljava/io/File;->createNewFile()Z
+
+    move-result v2
+
     iget-object p1, p1, Lcom/fear/lift/DriverPackageStore$Installed;->info:Lcom/fear/lift/DriverPackageStore$Info;
 
     iget-object p1, p1, Lcom/fear/lift/DriverPackageStore$Info;->name:Ljava/lang/String;
