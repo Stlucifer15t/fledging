@@ -3149,6 +3149,59 @@
 
     invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
+    const-string v0, "perf_ver"
+
+    const/4 v8, 0x0
+
+    invoke-interface {p1, v0, v8}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
+
+    move-result v0
+
+    const/4 v8, 0x1
+
+    if-ge v0, v8, :cond_perf_done
+
+    invoke-interface {p1}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    const-string v9, "renderRes"
+
+    const/high16 v12, 0x3f800000    # 1.0f -> 720p
+
+    invoke-interface {v0, v9, v12}, Landroid/content/SharedPreferences$Editor;->putFloat(Ljava/lang/String;F)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    const-string v9, "fpsLimit"
+
+    const/4 v12, 0x0
+
+    int-to-float v12, v12
+
+    invoke-interface {v0, v9, v12}, Landroid/content/SharedPreferences$Editor;->putFloat(Ljava/lang/String;F)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    const-string v9, "gfxApi"
+
+    const/high16 v12, 0x3f800000    # 1.0f -> OpenGL ES
+
+    invoke-interface {v0, v9, v12}, Landroid/content/SharedPreferences$Editor;->putFloat(Ljava/lang/String;F)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    const-string v9, "perf_ver"
+
+    const/4 v12, 0x1
+
+    invoke-interface {v0, v9, v12}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
+
+    :cond_perf_done
     :cond_12
     sput-object p0, Lorg/libsdl/app/PortMenuView;->sInstance:Lorg/libsdl/app/PortMenuView;
 

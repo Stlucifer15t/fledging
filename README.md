@@ -1,6 +1,16 @@
-# fledging
+# fledging (v0.6.3, versionCode 516)
 
 PanVK (Mesa Panfrost Vulkan) driver support and fixes for the Bloodlines-v0.6.2 Android port (package `com.vtmb.lift`, Mali-G52 target).
+
+
+## v0.6.3 changes (performance defaults)
+
+Reported on Mali-G52: system Vulkan 6–15 fps, OpenGL ES 20–30 fps (flickering). A `perf_ver` migration runs once at startup and sets:
+- `gfxApi = 1` — OpenGL ES renderer (the faster one on this GPU)
+- `renderRes = 1` — 720p instead of native resolution
+- `fpsLimit = 0` — 30 fps cap for even pacing
+
+All are still adjustable in Settings → Graphics. Also fixed a smali bug in `DriverManager.removeCustom` where the exception object was passed as the Toast duration (would throw `VerifyError`).
 
 ## How the build works (GitHub Actions)
 
