@@ -1,4 +1,4 @@
-# fledging (v0.6.6, versionCode 519)
+# fledging (v0.6.7, versionCode 520)
 
 PanVK (Mesa Panfrost Vulkan) driver support and fixes for the Bloodlines-v0.6.2 Android port (package `com.vtmb.lift`, Mali-G52 target).
 
@@ -12,6 +12,11 @@ Reported on Mali-G52: system Vulkan 6–15 fps, OpenGL ES 20–30 fps (flickerin
 
 All are still adjustable in Settings → Graphics. Also fixed a smali bug in `DriverManager.removeCustom` where the exception object was passed as the Toast duration (would throw `VerifyError`).
 
+
+
+## v0.6.7: generic PanVK loader
+
+Replaced the Adreno-only `adrenotools_open_libvulkan` call (at `0x193b46c`) with a generic loader trampoline in a dead function (`vtmbDialogActive_previous`, `0x1d2a190`). The trampoline extracts char* from the libc++ std::string arguments, then tries `dlopen("%s/%s", RTLD_NOW)` and `dlopen("%s/%s/%s", RTLD_NOW)` (using the game-root, driver dir and library-name strings the game already passes). This loads `libvulkan_panfrost.so` directly; the existing `vkGetInstanceProcAddr` dlsym path then works for any Vulkan driver. On failure dlopen returns NULL and the existing fallback handles it (no crash). `tools/gen_loader.py` generates the trampoline; `tools/patch_native.py` applies all native patches.
 
 ## Where to import a driver (important)
 
