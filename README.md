@@ -1,4 +1,4 @@
-# fledging (v0.6.7, versionCode 520)
+# fledging (v0.6.8, versionCode 521)
 
 PanVK (Mesa Panfrost Vulkan) driver support and fixes for the Bloodlines-v0.6.2 Android port (package `com.vtmb.lift`, Mali-G52 target).
 
@@ -17,6 +17,13 @@ All are still adjustable in Settings → Graphics. Also fixed a smali bug in `Dr
 ## v0.6.7: generic PanVK loader
 
 Replaced the Adreno-only `adrenotools_open_libvulkan` call (at `0x193b46c`) with a generic loader trampoline in a dead function (`vtmbDialogActive_previous`, `0x1d2a190`). The trampoline extracts char* from the libc++ std::string arguments, then tries `dlopen("%s/%s", RTLD_NOW)` and `dlopen("%s/%s/%s", RTLD_NOW)` (using the game-root, driver dir and library-name strings the game already passes). This loads `libvulkan_panfrost.so` directly; the existing `vkGetInstanceProcAddr` dlsym path then works for any Vulkan driver. On failure dlopen returns NULL and the existing fallback handles it (no crash). `tools/gen_loader.py` generates the trampoline; `tools/patch_native.py` applies all native patches.
+
+
+## v0.6.8: corrected loader + FPS fix
+
+Debug pass found and fixed two bugs in the v0.6.7 loader: (1) the call-site args x3/x4/x5 are already `char*` (the caller extracts them from libc++ std::string), so the trampoline's second extraction produced garbage — removed; (2) the snprintf buffer overlapped saved registers — enlarged stack frame. Format strings moved past the code.
+
+FPS fix applied: native default `cl_v_image_quality 2` -> `0` (Low: bilinear 16-bit), a one-byte patch at `0x832bf5`. Combined with the earlier renderRes=720p, fpsLimit=30, GLES defaults. `tools/patch_native.py` reproduces all native patches.
 
 ## Where to import a driver (important)
 
