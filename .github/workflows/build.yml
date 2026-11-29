@@ -29,37 +29,33 @@ jobs:
       - name: Build APK
         run: java -jar apktool.jar b -o Bloodlines-unsigned.apk .
 
-      - name: Set up release signing key
-        id: signing
+      - name: Decode release keystore
         env:
           KS_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+        run: echo "$KS_B64" | base64 -d > release.keystore
+
+      - name: Sign APK with apksigner (v1 + v2 + v3)
+        env:
           KS_PASS: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           KS_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
         run: |
-          if [ -n "$KS_B64" ]; then
-            echo "$KS_B64" | base64 -d > release.keystore
-            echo "alias=$KS_ALIAS" >> $GITHUB_OUTPUT
-            echo "using user-provided release keystore"
-          else
-            echo "::warning::No release keystore secrets configured; generating a one-off signing key for this build."
-            keytool -genkeypair -v \
-              -keystore release.keystore -storepass release2026 -alias release -keypass release2026 \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=fledging release,O=fledging,C=US"
-            echo "alias=release" >> $GITHUB_OUTPUT
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -1)
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::apksigner not found in Android build-tools"
+            exit 1
           fi
-
-      - name: Sign APK (release)
-        env:
-          KS_PASS: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
-        run: |
-          PASS="${KS_PASS:-release2026}"
-          ALIAS="${{ steps.signing.outputs.alias }}"
-          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA256 \
-            -keystore release.keystore -storepass "$PASS" -keypass "$PASS" \
-            Bloodlines-unsigned.apk "$ALIAS"
-          jarsigner -verify -verbose -certs Bloodlines-unsigned.apk | head -20
-          mv Bloodlines-unsigned.apk Bloodlines-release.apk
+          echo "Using $APKSIGNER"
+          "$APKSIGNER" sign \
+            --ks release.keystore \
+            --ks-key-alias "$KS_ALIAS" \
+            --ks-pass "pass:$KS_PASS" \
+            --key-pass "pass:$KS_PASS" \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out Bloodlines-release.apk \
+            Bloodlines-unsigned.apk
+          "$APKSIGNER" verify --verbose --print-certs Bloodlines-release.apk
 
       - name: Upload signed release APK
         uses: actions/upload-artifact@v4
