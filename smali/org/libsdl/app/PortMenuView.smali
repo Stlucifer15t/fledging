@@ -3170,7 +3170,7 @@
 
     const-string v9, "renderRes"
 
-    const/high16 v12, 0x3f800000    # 1.0f -> 720p
+    const/high16 v12, 0x40800000    # 4.0f -> Native
 
     invoke-interface {v0, v9, v12}, Landroid/content/SharedPreferences$Editor;->putFloat(Ljava/lang/String;F)Landroid/content/SharedPreferences$Editor;
 
