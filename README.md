@@ -1,4 +1,4 @@
-# fledging (v0.6.3, versionCode 516)
+# fledging (v0.6.4, versionCode 517)
 
 PanVK (Mesa Panfrost Vulkan) driver support and fixes for the Bloodlines-v0.6.2 Android port (package `com.vtmb.lift`, Mali-G52 target).
 
