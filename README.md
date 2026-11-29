@@ -1,4 +1,4 @@
-# fledging (v0.6.9, versionCode 522)
+# fledging (v0.7.0, versionCode 523)
 
 PanVK (Mesa Panfrost Vulkan) driver support and fixes for the Bloodlines-v0.6.2 Android port (package `com.vtmb.lift`, Mali-G52 target).
 
@@ -26,9 +26,13 @@ Debug pass found and fixed two bugs in the v0.6.7 loader: (1) the call-site args
 FPS fix applied: native default `cl_v_image_quality 2` -> `0` (Low: bilinear 16-bit), a one-byte patch at `0x832bf5`. Combined with the earlier renderRes=720p, fpsLimit=30, GLES defaults. `tools/patch_native.py` reproduces all native patches.
 
 
-## v0.6.9: remove import-time recovery marker (critical fix)
+## v0.7.0: evidence-based correction (recommended)
 
-Device logs showed `GraphicsRecovery.prepare() -> DriverManager.useBuiltin()` at every startup and `driver choice 0 (system)`. Root cause: v0.6.6 added creation of `driver_custom.pending` at import time, but that marker is a CRASH-recovery flag — its presence makes the next launch reset to the system driver. So the imported PanVK driver was disabled before native could load it, and settings appeared stuck. Removed the import-time marker creation; native creates the marker itself when it actually attempts a load.
+Device logcat (TECNO CK6, Mali-G52 MC2) proved:
+- `driver choice 0 (system)` at every launch because v0.6.6 created `driver_custom.pending` at import time; that file is a crash-recovery flag and made `GraphicsRecovery` call `useBuiltin()` on every startup, disabling the imported driver. Removed (v0.6.9).
+- The user's PanVK ZIPs declare `"Generic adrenotools package"` — i.e. the original `adrenotools_open_libvulkan` loader is designed to load them. Therefore the experimental generic `dlopen` trampoline was reverted; the original loader call (`blr x21` at 0x193b46c) is restored.
+
+Native patches retained: system-driver gate intact (no crash when choosing Vulkan), Adreno-vendor gates NOPed, choice trampoline returns 4 only when a real custom driver is present, and `cl_v_image_quality 2 -> 0` FPS patch. `tools/patch_native.py` reproduces all patches.
 
 ## Where to import a driver (important)
 
