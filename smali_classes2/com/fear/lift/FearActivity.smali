@@ -47,10 +47,31 @@
     const/4 v3, 0x1
 
     invoke-static {v1, v2, v3}, Landroid/system/Os;->setenv(Ljava/lang/String;Ljava/lang/String;Z)V
+
+    :cond_0
+    new-instance v0, Ljava/io/File;
+
+    const-string v1, "/sdcard/Vampire/persist.flag"
+
+    invoke-direct {v0, v1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0}, Ljava/io/File;->exists()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_1
+
+    const-string v1, "GLES9_PERSIST"
+
+    const-string v2, "1"
+
+    const/4 v3, 0x1
+
+    invoke-static {v1, v2, v3}, Landroid/system/Os;->setenv(Ljava/lang/String;Ljava/lang/String;Z)V
     :try_end_0
     .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 
-    :cond_0
+    :cond_1
     return-void
 
     :catch_0
