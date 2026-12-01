@@ -3160,7 +3160,7 @@
 
     move-result v0
 
-    const/4 v8, 0x4
+    const/4 v8, 0x5
 
     if-ge v0, v8, :cond_perf_done
 
@@ -3170,7 +3170,9 @@
 
     const-string v9, "renderRes"
 
-    const/high16 v12, 0x40800000    # 4.0f -> Native
+    const/4 v12, 0x0
+
+    int-to-float v12, v12
 
     invoke-interface {v0, v9, v12}, Landroid/content/SharedPreferences$Editor;->putFloat(Ljava/lang/String;F)Landroid/content/SharedPreferences$Editor;
 
@@ -3204,7 +3206,7 @@
 
     const-string v9, "perf_ver"
 
-    const/4 v12, 0x4
+    const/4 v12, 0x5
 
     invoke-interface {v0, v9, v12}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
 
@@ -7754,7 +7756,7 @@
 
     move-result v2
 
-    const/4 v3, 0x2
+    const/4 v3, 0x3
 
     const-string v4, "res_ver"
 
@@ -7789,7 +7791,9 @@
 
     move-result v1
 
-    const/high16 v2, 0x40800000    # 4.0f
+    const/4 v2, 0x0
+
+    int-to-float v2, v2
 
     if-ge v1, v3, :cond_1
 
