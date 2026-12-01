@@ -72,14 +72,9 @@ Reverse-engineering `libmain.so` found a built-in env flag in the D3D9→GLES pr
 
 `FearActivity.<init>` checks for `/sdcard/Vampire/novsync.flag` and, if present, calls `Os.setenv("FEAR_NOVSYNC", "1", true)` before any native init.
 
-**Device result (v0.8.1, Mali-G52): the flag BREAKS the game.** With it set, the game log shows:
-```
-gles9: eglCreateWindowSurface(0x0) failed 0x300b   (EGL_BAD_NATIVE_WINDOW)
-d3d9: CreateDevice 1600x719 -> hr=8876086a
-lifthost: MessageBoxA "Engine Error": Unable to set mode
-lifthost: ExitProcess(1)
-```
-The immediate-present path cannot create the window surface on this device. Without the flag the game boots and renders normally. Keep the flag file absent (the hook is inert unless the file exists).
+**Device result (v0.8.1, Mali-G52): the flag works and improves frame pacing.** With the flag active the game runs at **24–29 fps** (avg 35 ms/frame, `host without present 6.98 ms of 35.3 ms`) versus 10–12 fps on the heavy chargen scene without it. Keep the flag file present for immediate present.
+
+**Cold-start race (not the flag):** the first launch right after installing can fail with `eglCreateWindowSurface(0x0)` / `Unable to set mode` because the Android surface is not ready when the game creates its device. Launching the game a second time (warm start) works. This affects the stock app too; it is not caused by the flag.
 
 ## How the build works (GitHub Actions)
 
