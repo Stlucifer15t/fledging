@@ -3160,7 +3160,7 @@
 
     move-result v0
 
-    const/4 v8, 0x3
+    const/4 v8, 0x4
 
     if-ge v0, v8, :cond_perf_done
 
@@ -3188,9 +3188,7 @@
 
     const-string v9, "gfxApi"
 
-    const/4 v12, 0x0
-
-    int-to-float v12, v12
+    const/high16 v12, 0x3f800000    # 1.0f -> OpenGL ES (gfxApi is the actual choice: 1 GLES, 0 Vulkan)
 
     invoke-interface {v0, v9, v12}, Landroid/content/SharedPreferences$Editor;->putFloat(Ljava/lang/String;F)Landroid/content/SharedPreferences$Editor;
 
@@ -3198,9 +3196,7 @@
 
     const-string v9, "gfxSet"
 
-    const/4 v12, 0x0
-
-    int-to-float v12, v12
+    const/high16 v12, 0x3f800000    # 1.0f -> choice-saved flag; native boots GLES only when gfxSet>0.5 AND gfxApi==1
 
     invoke-interface {v0, v9, v12}, Landroid/content/SharedPreferences$Editor;->putFloat(Ljava/lang/String;F)Landroid/content/SharedPreferences$Editor;
 
@@ -3208,7 +3204,7 @@
 
     const-string v9, "perf_ver"
 
-    const/4 v12, 0x3
+    const/4 v12, 0x4
 
     invoke-interface {v0, v9, v12}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
 
