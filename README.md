@@ -70,12 +70,16 @@ In this build the two visibility gates were removed: `turnipMenuAvailable()` now
 
 Reverse-engineering `libmain.so` found a built-in env flag in the D3D9→GLES present path: if `getenv("FEAR_NOVSYNC")` is non-NULL, the present parameters get `PresentationInterval = 0x80000000` (`D3DPRESENT_INTERVAL_IMMEDIATE`, no vblank wait); otherwise the interval comes from the internal config table. The flag is read once (std::once) at first device creation.
 
-`FearActivity.<init>` now checks for `/sdcard/Vampire/novsync.flag` and, if present, calls `Os.setenv("FEAR_NOVSYNC", "1", true)` before any native init. To A/B test on device:
+`FearActivity.<init>` checks for `/sdcard/Vampire/novsync.flag` and, if present, calls `Os.setenv("FEAR_NOVSYNC", "1", true)` before any native init.
 
-1. Baseline: no flag file → current behavior (table default interval).
-2. `touch /sdcard/Vampire/novsync.flag` → restart the game → presents are immediate.
-
-At 30 fps on a 60 Hz panel, vsync'd presents produce 3:2 judder that can read as flicker; immediate presents with the fps limiter present evenly. If the flag makes the picture steadier, keep it; if it introduces tearing, delete the file. Either result narrows down the flicker cause.
+**Device result (v0.8.1, Mali-G52): the flag BREAKS the game.** With it set, the game log shows:
+```
+gles9: eglCreateWindowSurface(0x0) failed 0x300b   (EGL_BAD_NATIVE_WINDOW)
+d3d9: CreateDevice 1600x719 -> hr=8876086a
+lifthost: MessageBoxA "Engine Error": Unable to set mode
+lifthost: ExitProcess(1)
+```
+The immediate-present path cannot create the window surface on this device. Without the flag the game boots and renders normally. Keep the flag file absent (the hook is inert unless the file exists).
 
 ## How the build works (GitHub Actions)
 
