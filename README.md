@@ -48,7 +48,7 @@ Device logcat on the Mali-G52 target established:
 - The blank screens seen during debugging were caused by the game path being wiped by repeated reinstalls (`game files not found in /sdcard/Vampire`), not by renderer code. No further native changes were made on that hypothesis.
 
 ### Fixes in this build
-- Java: generic PanVK driver import (`Import driver ZIP...`), `removeCustom` / `Remove driver`, `turnipMenuAvailable()` always true, early-return gate removed, GLES default via `gfxSet=1` (perf_ver 1->2 so it re-applies), GLES-safe renderRes=Native, import-time recovery marker removed.
+- Java: generic PanVK driver import (`Import driver ZIP...`), `removeCustom` / `Remove driver`, `turnipMenuAvailable()` always true, early-return gate removed, **Vulkan default via `gfxSet=0` / `gfxApi=0`** (perf_ver 2->3 so it re-applies on existing installs too), renderRes=Native, import-time recovery marker removed.
 - Native: exactly one patch — driver-choice trampoline returns choice 4 only when a real custom driver (slot 4) exists, so a PanVK driver can be selected on Mali. All other native bytes are pristine (original `adrenotools_open_libvulkan` loader retained; `libvulkan.so` loader calls untouched).
 - Release-signed with a stable keystore (GitHub Secrets), v1+v2+v3.
 
@@ -63,6 +63,17 @@ The import entry appears in **Settings → Graphics** only while the renderer is
 - `Use driver from APK` / `Remove driver` to switch back or clear
 
 In this build the two visibility gates were removed: `turnipMenuAvailable()` now always returns true (native reported `driverCapable=0` on Mali, hiding the row), and the `vkDriver==Auto && activeDriver==0` early-return was removed. So select Renderer = Vulkan in Settings → Graphics and the import row will be there. Vulkan/PanVK is required to use the imported driver — OpenGL ES does not load custom Vulkan drivers.
+
+## GLES flicker experiment: `novsync.flag` (FEAR_NOVSYNC)
+
+Reverse-engineering `libmain.so` found a built-in env flag in the D3D9→GLES present path: if `getenv("FEAR_NOVSYNC")` is non-NULL, the present parameters get `PresentationInterval = 0x80000000` (`D3DPRESENT_INTERVAL_IMMEDIATE`, no vblank wait); otherwise the interval comes from the internal config table. The flag is read once (std::once) at first device creation.
+
+`FearActivity.<init>` now checks for `/sdcard/Vampire/novsync.flag` and, if present, calls `Os.setenv("FEAR_NOVSYNC", "1", true)` before any native init. To A/B test on device:
+
+1. Baseline: no flag file → current behavior (table default interval).
+2. `touch /sdcard/Vampire/novsync.flag` → restart the game → presents are immediate.
+
+At 30 fps on a 60 Hz panel, vsync'd presents produce 3:2 judder that can read as flicker; immediate presents with the fps limiter present evenly. If the flag makes the picture steadier, keep it; if it introduces tearing, delete the file. Either result narrows down the flicker cause.
 
 ## How the build works (GitHub Actions)
 

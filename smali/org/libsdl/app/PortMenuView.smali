@@ -3160,7 +3160,7 @@
 
     move-result v0
 
-    const/4 v8, 0x2
+    const/4 v8, 0x3
 
     if-ge v0, v8, :cond_perf_done
 
@@ -3188,7 +3188,9 @@
 
     const-string v9, "gfxApi"
 
-    const/high16 v12, 0x3f800000    # 1.0f -> OpenGL ES
+    const/4 v12, 0x0
+
+    int-to-float v12, v12
 
     invoke-interface {v0, v9, v12}, Landroid/content/SharedPreferences$Editor;->putFloat(Ljava/lang/String;F)Landroid/content/SharedPreferences$Editor;
 
@@ -3196,7 +3198,9 @@
 
     const-string v9, "gfxSet"
 
-    const/high16 v12, 0x3f800000    # 1.0f -> OpenGL ES (saved renderer choice for native)
+    const/4 v12, 0x0
+
+    int-to-float v12, v12
 
     invoke-interface {v0, v9, v12}, Landroid/content/SharedPreferences$Editor;->putFloat(Ljava/lang/String;F)Landroid/content/SharedPreferences$Editor;
 
@@ -3204,13 +3208,23 @@
 
     const-string v9, "perf_ver"
 
-    const/4 v12, 0x2
+    const/4 v12, 0x3
 
     invoke-interface {v0, v9, v12}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v0
 
     invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
+
+    :try_start_perf
+    invoke-direct {p0}, Lorg/libsdl/app/PortMenuView;->apply()V
+    :try_end_perf
+    .catch Ljava/lang/Throwable; {:try_start_perf .. :try_end_perf} :catch_perf
+
+    goto :cond_perf_done
+
+    :catch_perf
+    move-exception v0
 
     :cond_perf_done
 

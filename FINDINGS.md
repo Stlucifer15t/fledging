@@ -78,9 +78,17 @@ The native driver choice is hard-coded to **0 system / 1-3 Turnip** — every op
 
 - Frame pacing exists natively: `fearFpsLimit`, `fearOnPresent`, `lifthost::g_frameCount`, driven by the `fpsLimit` setting (30/40/50/60). No obvious main-thread block in the Java layer.
 - `renderRes` defaults to **Native** (full screen resolution). On Mali-G52 this is the heaviest setting; 480p/720p/900p/1080p options exist in `PortMenuView.GRAPHICS`.
-- `gfxApi` defaults to Vulkan — correct for PanVK on Mali-G52.
+- The perf migration (`PortMenuView.smali`, runs when `perf_ver < 3`) now defaults to **Vulkan**: `gfxApi = 0`, `gfxSet = 0`, `fpsLimit = 0` (30 fps). Native reads the saved choice `gfxSet`, so this opens the Vulkan/PanVK renderer path. Previously it forced `gfxSet = 1` (OpenGL ES), which locked the renderer to GLES even when the user selected Vulkan in Settings (the UI writes `gfxApi`, but native reads `gfxSet`). `perf_ver` was bumped 2→3 so the migration re-applies on existing installs.
 - DXVK (`libdxvk_d3d9.so`, `libd3d9_gles.so`) is bundled for the d3d9 path, unrelated to Vulkan/PanVK.
 - Default profile `assets/default_profile/port_settings.txt` uses `render_h=720`, `fps_limit=60` — but the in-app default `renderRes` is Native (4), which overrides at runtime via `PortMenuView.renderSize`.
+
+## 5. Present path / vsync (libmain.so, verified by disassembly)
+
+- String `FEAR_NOVSYNC` (rodata `0x830c88`), referenced once at `0x1cad16c` (adrp/add → `getenv` at `0x634ec40`).
+- Init is guarded by a `std::once_flag` at `0x6510028`; result flag stored at `0x6510020` (`getenv(...) != NULL`).
+- Consumer (`0x1cad090`, called from device-creation paths at `0x1caceb0` and `0x1cb40cc`): builds the present-parameters struct from an internal config table; if the flag is set it overwrites `[x1+0x3c]` with `0x80000000` = `D3DPRESENT_INTERVAL_IMMEDIATE` (no vsync). Default (flag absent) keeps the table value.
+- No EGL symbols in `.dynsym` (only `chooseGlesv`/`createGlesv`) — the GLES path goes through the bundled D3D9→GLES translation (`libd3d9_gles.so`), so present pacing is controlled via D3DPRESENT_PARAMETERS, not eglSwapInterval directly.
+- Java hook added: `FearActivity.<init>` sets `FEAR_NOVSYNC=1` via `Os.setenv` when `/sdcard/Vampire/novsync.flag` exists (constructor runs before native init; the once-flag reads the env lazily at first device creation, so this is early enough).
 
 ## Changes made (source only — see Build blocker)
 
@@ -119,8 +127,8 @@ FPS:
 
 ## What could not be verified / not implemented
 
-1. **Native PanVK loading.** `libmain.so` has no PanVK path (driver choice 0 system / 1-3 Turnip only). Making the renderer really dlopen `libvulkan_panfrost.so` at launch with automatic fallback requires rebuilding `libmain.so` with the Android NDK — not possible here (no NDK/toolchain). The Java side (import/store/select/remove/show-active) is complete and generic; the native half is the missing piece.
-2. **APK rebuild** — blocked by the aapt2 x86-64 vs aarch64-host mismatch (SIGILL). Delivered as fixed smali source + exact `apktool b`/`apksigner` commands for an x86_64 host.
+1. **Native PanVK loading.** `libmain.so` has no PanVK dlopen path (driver choice 0 system / 1-3 Turnip only; loader is `adrenotools_open_libvulkan`, Adreno-specific). Making the renderer really `dlopen` `libvulkan_panfrost.so` at launch, with automatic fallback to system Vulkan, requires rebuilding `libmain.so` with the Android NDK — **not possible in this environment** (aarch64 host, no NDK/toolchain; `aapt2` is x86-64 → SIGILL). The Java side (import/store/select/remove/show-active) is complete and generic; the native half is the missing piece. Until a native PanVK path is built (GitHub x86_64 runner with NDK), selecting Vulkan on Mali-G52 without an imported PanVK driver will stall on system Vulkan.
+2. **APK rebuild** — blocked by the aapt2 x86-64 vs aarch64-host mismatch (SIGILL). Delivered as fixed smali source + exact `apktool b`/`apksigner` commands for an x86_64 host (GitHub Actions).
 3. **GPU-vendor gating** (hide Turnip on non-Adreno) — Java has no GPU-vendor API; the renderer string is native-only. The import entry was genericized to "Import driver ZIP" (works for PanVK on Mali and Turnip on Adreno). True per-vendor hiding needs a native-exposed renderer string.
 4. **Runtime FPS measurement** — no device available; FPS findings are static (symbol/string evidence), not measured on a Mali-G52.
 
