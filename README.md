@@ -48,8 +48,10 @@ Device logcat on the Mali-G52 target established:
 - The blank screens seen during debugging were caused by the game path being wiped by repeated reinstalls (`game files not found in /sdcard/Vampire`), not by renderer code. No further native changes were made on that hypothesis.
 
 ### Fixes in this build
-- Java: generic PanVK driver import (`Import driver ZIP...`), `removeCustom` / `Remove driver`, `turnipMenuAvailable()` always true, early-return gate removed, **GLES default restored via `gfxSet=1` + `gfxApi=1`** (perf_ver 3->4->5 so it re-applies over the broken `gfxSet=0` state; disassembly proved native boots GLES only when `gfxSet>0.5 && gfxApi==1` — `gfxSet` is the choice-saved flag, `gfxApi` the actual choice), **480p + 30 fps defaults for stable frame times** (`renderRes=0`, `fpsLimit=0`; `res_ver` bumped to 3 so the old Native force no longer overrides), overlay synced after migration, import-time recovery marker removed.
-- Native: exactly one patch — driver-choice trampoline returns choice 4 only when a real custom driver (slot 4) exists, so a PanVK driver can be selected on Mali. All other native bytes are pristine (original `adrenotools_open_libvulkan` loader retained; `libvulkan.so` loader calls untouched).
+- **Native `libmain.so` restored to the original, unpatched binary** (md5 `365cb928…`, byte-identical to the stock v0.6.2 APK). The PanVK driver patches (Adreno-gate NOPs + driver-choice trampoline) are removed — they were the cause of the black screen. The original native fails gracefully on Mali; the patched one hung.
+- Java: **GLES + Native resolution + 30 fps** via the perf migration (`perf_ver` 5->6): `gfxApi=1`, `gfxSet=1`, `renderRes=4` (Native — the GLES-safe value), `fpsLimit=0` (30 fps). This resets the broken `480p` pref left by the previous build. `res_ver`/`fps_ver` migrations are back to their original values.
+- `FearActivity.<init>`: `/sdcard/Vampire/novsync.flag` -> `Os.setenv("FEAR_NOVSYNC")` — optional A/B test for present-pacing flicker.
+- Driver import UI (`Import driver ZIP...`, `Remove driver`) remains in Settings but is inert without the native patches.
 - Release-signed with a stable keystore (GitHub Secrets), v1+v2+v3.
 
 ### Device setup still required
