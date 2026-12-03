@@ -127,3 +127,25 @@ apktool b -o Bloodlines-mod.apk <decoded_dir>
 keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 jarsigner -verbose -sigalg SHA1withRSA -digestalg SHA1 -keystore debug.keystore -storepass android -keypass android Bloodlines-mod.apk androiddebugkey
 ```
+
+## v0.8.3 — Open Elysium engine update (app-managed)
+
+The APK now ships the **Open Elysium 2026.11.28** engine rebuild
+(`assets/engine_update/1/`) and installs it itself on first launch:
+
+- `FearActivity.attachBaseContext()` → `engineUpdate()` copies the engine
+  modules into `<gamedir>/lift_mods/` (+ `Vampire/cl_dlls/gameui.dll`),
+  backing up every replaced file to `/sdcard/Vampire/engine_backup/` first.
+- Marker: `/sdcard/Vampire/engine_update_1.done` (install runs once).
+- **Kill switch / restore:** create `/sdcard/Vampire/engine_update.off` and
+  launch — the original DLLs are copied back from the backup and the marker
+  is removed. Delete the `.off` file to install again.
+- `d3dx9_43.dll` (authentic Microsoft, SHA1-verified) is bundled because the
+  rebuilt `shaderapidx9.dll` imports 14 D3DX math functions.
+
+Files installed (16 into `lift_mods/`, 1 into `Vampire/cl_dlls/`):
+engine, tier0, vstdlib, vphysics, vgui2, vguimatsurface, shaderapidx9,
+stdshader_dx8/dx9, vampire_python21, launcher, filesystem_stdio,
+materialsystem, studiorender, gameui, d3dx9_43, cl_dlls/gameui.
+`lift_mods/vampire.exe` (the port's own launcher stub) and `client.dll`
+(retail game code) are deliberately **not** touched.

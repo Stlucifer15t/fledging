@@ -187,6 +187,409 @@
     return-void
 .end method
 
+.method protected attachBaseContext(Landroid/content/Context;)V
+    .locals 1
+
+    invoke-super {p0, p1}, Lorg/libsdl/app/SDLActivity;->attachBaseContext(Landroid/content/Context;)V
+
+    invoke-direct {p0}, Lcom/fear/lift/FearActivity;->engineUpdate()V
+
+    return-void
+.end method
+
+.method private engineUpdate()V
+    .locals 9
+
+    :try_start_0
+    new-instance v0, Ljava/io/File;
+
+    const-string v1, "/sdcard/Vampire/engine_update.off"
+
+    invoke-direct {v0, v1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0}, Ljava/io/File;->exists()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_install
+
+    new-instance v0, Ljava/io/File;
+
+    const-string v1, "/sdcard/Vampire/engine_update_1.done"
+
+    invoke-direct {v0, v1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0}, Ljava/io/File;->exists()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_done
+
+    invoke-static {}, Lcom/fear/lift/GameDir;->path()Ljava/lang/String;
+
+    move-result-object v6
+
+    invoke-direct {p0}, Lcom/fear/lift/FearActivity;->engineFiles()[Ljava/lang/String;
+
+    move-result-object v5
+
+    array-length v1, v5
+
+    const/4 v2, 0x0
+
+    :loop_restore
+    if-ge v2, v1, :restore_done
+
+    aget-object v3, v5, v2
+
+    new-instance v4, Ljava/io/File;
+
+    const-string v8, "/sdcard/Vampire/engine_backup/"
+
+    invoke-direct {v4, v8, v3}, Ljava/io/File;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+
+    invoke-virtual {v4}, Ljava/io/File;->exists()Z
+
+    move-result v8
+
+    if-eqz v8, :restore_next
+
+    new-instance v0, Ljava/io/File;
+
+    invoke-direct {v0, v6, v3}, Ljava/io/File;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+
+    invoke-direct {p0, v4, v0}, Lcom/fear/lift/FearActivity;->copyFile(Ljava/io/File;Ljava/io/File;)V
+
+    :restore_next
+    add-int/lit8 v2, v2, 0x1
+
+    goto :loop_restore
+
+    :restore_done
+    new-instance v0, Ljava/io/File;
+
+    const-string v1, "/sdcard/Vampire/engine_update_1.done"
+
+    invoke-direct {v0, v1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0}, Ljava/io/File;->delete()Z
+
+    goto :cond_done
+
+    :cond_install
+    new-instance v0, Ljava/io/File;
+
+    const-string v1, "/sdcard/Vampire/engine_update_1.done"
+
+    invoke-direct {v0, v1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0}, Ljava/io/File;->exists()Z
+
+    move-result v1
+
+    if-nez v1, :cond_done
+
+    invoke-virtual {p0}, Lcom/fear/lift/FearActivity;->getAssets()Landroid/content/res/AssetManager;
+
+    move-result-object v7
+
+    invoke-static {}, Lcom/fear/lift/GameDir;->path()Ljava/lang/String;
+
+    move-result-object v6
+
+    invoke-direct {p0}, Lcom/fear/lift/FearActivity;->engineFiles()[Ljava/lang/String;
+
+    move-result-object v5
+
+    array-length v1, v5
+
+    const/4 v2, 0x0
+
+    :loop_install
+    if-ge v2, v1, :install_done
+
+    aget-object v3, v5, v2
+
+    new-instance v4, Ljava/io/File;
+
+    invoke-direct {v4, v6, v3}, Ljava/io/File;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+
+    invoke-virtual {v4}, Ljava/io/File;->exists()Z
+
+    move-result v0
+
+    if-eqz v0, :skip_backup
+
+    new-instance v0, Ljava/io/File;
+
+    const-string v8, "/sdcard/Vampire/engine_backup/"
+
+    invoke-direct {v0, v8, v3}, Ljava/io/File;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+
+    invoke-virtual {v0}, Ljava/io/File;->getParentFile()Ljava/io/File;
+
+    move-result-object v8
+
+    invoke-virtual {v8}, Ljava/io/File;->mkdirs()Z
+
+    invoke-direct {p0, v4, v0}, Lcom/fear/lift/FearActivity;->copyFile(Ljava/io/File;Ljava/io/File;)V
+
+    :skip_backup
+    invoke-virtual {v4}, Ljava/io/File;->getParentFile()Ljava/io/File;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/io/File;->mkdirs()Z
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v8, "engine_update/1/"
+
+    invoke-virtual {v0, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-direct {p0, v7, v0, v4}, Lcom/fear/lift/FearActivity;->copyAssetFile(Landroid/content/res/AssetManager;Ljava/lang/String;Ljava/io/File;)V
+
+    add-int/lit8 v2, v2, 0x1
+
+    goto :loop_install
+
+    :install_done
+    new-instance v0, Ljava/io/FileOutputStream;
+
+    const-string v1, "/sdcard/Vampire/engine_update_1.done"
+
+    invoke-direct {v0, v1}, Ljava/io/FileOutputStream;-><init>(Ljava/lang/String;)V
+
+    const-string v1, "1"
+
+    invoke-virtual {v1}, Ljava/lang/String;->getBytes()[B
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Ljava/io/FileOutputStream;->write([B)V
+
+    invoke-virtual {v0}, Ljava/io/FileOutputStream;->close()V
+
+    :cond_done
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    return-void
+
+    :catch_0
+    move-exception v0
+
+    return-void
+.end method
+
+.method private engineFiles()[Ljava/lang/String;
+    .locals 3
+
+    const/16 v0, 0x11
+
+    new-array v0, v0, [Ljava/lang/String;
+
+    const/4 v1, 0x0
+
+    const-string v2, "lift_mods/engine.dll"
+
+    aput-object v2, v0, v1
+
+    const/4 v1, 0x1
+
+    const-string v2, "lift_mods/tier0.dll"
+
+    aput-object v2, v0, v1
+
+    const/4 v1, 0x2
+
+    const-string v2, "lift_mods/vstdlib.dll"
+
+    aput-object v2, v0, v1
+
+    const/4 v1, 0x3
+
+    const-string v2, "lift_mods/vphysics.dll"
+
+    aput-object v2, v0, v1
+
+    const/4 v1, 0x4
+
+    const-string v2, "lift_mods/vgui2.dll"
+
+    aput-object v2, v0, v1
+
+    const/4 v1, 0x5
+
+    const-string v2, "lift_mods/vguimatsurface.dll"
+
+    aput-object v2, v0, v1
+
+    const/4 v1, 0x6
+
+    const-string v2, "lift_mods/shaderapidx9.dll"
+
+    aput-object v2, v0, v1
+
+    const/4 v1, 0x7
+
+    const-string v2, "lift_mods/stdshader_dx8.dll"
+
+    aput-object v2, v0, v1
+
+    const/4 v1, 0x8
+
+    const-string v2, "lift_mods/stdshader_dx9.dll"
+
+    aput-object v2, v0, v1
+
+    const/4 v1, 0x9
+
+    const-string v2, "lift_mods/vampire_python21.dll"
+
+    aput-object v2, v0, v1
+
+    const/4 v1, 0xa
+
+    const-string v2, "lift_mods/launcher.dll"
+
+    aput-object v2, v0, v1
+
+    const/4 v1, 0xb
+
+    const-string v2, "lift_mods/filesystem_stdio.dll"
+
+    aput-object v2, v0, v1
+
+    const/4 v1, 0xc
+
+    const-string v2, "lift_mods/materialsystem.dll"
+
+    aput-object v2, v0, v1
+
+    const/4 v1, 0xd
+
+    const-string v2, "lift_mods/studiorender.dll"
+
+    aput-object v2, v0, v1
+
+    const/4 v1, 0xe
+
+    const-string v2, "lift_mods/gameui.dll"
+
+    aput-object v2, v0, v1
+
+    const/4 v1, 0xf
+
+    const-string v2, "lift_mods/d3dx9_43.dll"
+
+    aput-object v2, v0, v1
+
+    const/16 v1, 0x10
+
+    const-string v2, "Vampire/cl_dlls/gameui.dll"
+
+    aput-object v2, v0, v1
+
+    return-object v0
+.end method
+
+.method private copyFile(Ljava/io/File;Ljava/io/File;)V
+    .locals 5
+
+    :try_start_0
+    new-instance v0, Ljava/io/FileInputStream;
+
+    invoke-direct {v0, p0}, Ljava/io/FileInputStream;-><init>(Ljava/io/File;)V
+
+    new-instance v1, Ljava/io/FileOutputStream;
+
+    invoke-direct {v1, p1}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;)V
+
+    const/16 v2, 0x4000
+
+    new-array v2, v2, [B
+
+    const/4 v4, 0x0
+
+    :loop
+    invoke-virtual {v0, v2}, Ljava/io/FileInputStream;->read([B)I
+
+    move-result v3
+
+    if-lez v3, :eof
+
+    invoke-virtual {v1, v2, v4, v3}, Ljava/io/FileOutputStream;->write([BII)V
+
+    goto :loop
+
+    :eof
+    invoke-virtual {v0}, Ljava/io/FileInputStream;->close()V
+
+    invoke-virtual {v1}, Ljava/io/FileOutputStream;->close()V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    return-void
+
+    :catch_0
+    move-exception v0
+
+    return-void
+.end method
+
+.method private copyAssetFile(Landroid/content/res/AssetManager;Ljava/lang/String;Ljava/io/File;)V
+    .locals 5
+
+    :try_start_0
+    invoke-virtual {p0, p1}, Landroid/content/res/AssetManager;->open(Ljava/lang/String;)Ljava/io/InputStream;
+
+    move-result-object v0
+
+    new-instance v1, Ljava/io/FileOutputStream;
+
+    invoke-direct {v1, p2}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;)V
+
+    const/16 v2, 0x4000
+
+    new-array v2, v2, [B
+
+    const/4 v4, 0x0
+
+    :loop
+    invoke-virtual {v0, v2}, Ljava/io/InputStream;->read([B)I
+
+    move-result v3
+
+    if-lez v3, :eof
+
+    invoke-virtual {v1, v2, v4, v3}, Ljava/io/FileOutputStream;->write([BII)V
+
+    goto :loop
+
+    :eof
+    invoke-virtual {v0}, Ljava/io/InputStream;->close()V
+
+    invoke-virtual {v1}, Ljava/io/FileOutputStream;->close()V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    return-void
+
+    :catch_0
+    move-exception v0
+
+    return-void
+.end method
+
 .method private native askHighRate()V
 .end method
 
