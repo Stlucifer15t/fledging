@@ -445,49 +445,49 @@
 
     aput-object v2, v0, v1
 
-    const/4 v1, 0x8
+    const/16 v1, 0x8
 
     const-string v2, "lift_mods/stdshader_dx9.dll"
 
     aput-object v2, v0, v1
 
-    const/4 v1, 0x9
+    const/16 v1, 0x9
 
     const-string v2, "lift_mods/vampire_python21.dll"
 
     aput-object v2, v0, v1
 
-    const/4 v1, 0xa
+    const/16 v1, 0xa
 
     const-string v2, "lift_mods/launcher.dll"
 
     aput-object v2, v0, v1
 
-    const/4 v1, 0xb
+    const/16 v1, 0xb
 
     const-string v2, "lift_mods/filesystem_stdio.dll"
 
     aput-object v2, v0, v1
 
-    const/4 v1, 0xc
+    const/16 v1, 0xc
 
     const-string v2, "lift_mods/materialsystem.dll"
 
     aput-object v2, v0, v1
 
-    const/4 v1, 0xd
+    const/16 v1, 0xd
 
     const-string v2, "lift_mods/studiorender.dll"
 
     aput-object v2, v0, v1
 
-    const/4 v1, 0xe
+    const/16 v1, 0xe
 
     const-string v2, "lift_mods/gameui.dll"
 
     aput-object v2, v0, v1
 
-    const/4 v1, 0xf
+    const/16 v1, 0xf
 
     const-string v2, "lift_mods/d3dx9_43.dll"
 
