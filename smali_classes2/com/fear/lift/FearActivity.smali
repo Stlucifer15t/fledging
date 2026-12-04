@@ -252,13 +252,22 @@
 
     move-result v8
 
-    if-eqz v8, :restore_next
+    if-eqz v8, :restore_delete
 
     new-instance v0, Ljava/io/File;
 
     invoke-direct {v0, v6, v3}, Ljava/io/File;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
     invoke-direct {p0, v4, v0}, Lcom/fear/lift/FearActivity;->copyFile(Ljava/io/File;Ljava/io/File;)V
+
+    goto :restore_next
+
+    :restore_delete
+    new-instance v0, Ljava/io/File;
+
+    invoke-direct {v0, v6, v3}, Ljava/io/File;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+
+    invoke-virtual {v0}, Ljava/io/File;->delete()Z
 
     :restore_next
     add-int/lit8 v2, v2, 0x1
