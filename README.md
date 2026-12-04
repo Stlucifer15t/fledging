@@ -149,3 +149,18 @@ stdshader_dx8/dx9, vampire_python21, launcher, filesystem_stdio,
 materialsystem, studiorender, gameui, d3dx9_43, cl_dlls/gameui.
 `lift_mods/vampire.exe` (the port's own launcher stub) and `client.dll`
 (retail game code) are deliberately **not** touched.
+
+## v0.8.5 — occlusion-query fix (libd3d9_gles.so)
+
+Patched `IDirect3DQuery9::GetData` in `lib/arm64-v8a/libd3d9_gles.so`:
+
+- **Before:** read `GL_QUERY_RESULT` unconditionally (a full GPU pipeline
+  stall on every query) and reported a 0-sample result as `S_FALSE`
+  ("not ready"), so the engine polled again — during fights this collapsed
+  to ~2 fps, and wrong culling made geometry flicker in and out.
+- **After:** check `GL_QUERY_RESULT_AVAILABLE` first (non-blocking); only
+  read `GL_QUERY_RESULT` when it is ready; a 0-sample result is a valid
+  "fully occluded" answer returned with `S_OK`.
+
+Two instructions changed at file offsets 0x61f10 / 0x61f3c
+(`mov w1,#0x8867` ↔ `mov w1,#0x8866`).
