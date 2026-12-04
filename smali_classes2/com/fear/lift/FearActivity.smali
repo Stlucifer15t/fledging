@@ -192,12 +192,12 @@
 
     invoke-super {p0, p1}, Lorg/libsdl/app/SDLActivity;->attachBaseContext(Landroid/content/Context;)V
 
-    invoke-direct {p0}, Lcom/fear/lift/FearActivity;->engineUpdate()V
+    invoke-direct {p0, p1}, Lcom/fear/lift/FearActivity;->engineUpdate(Landroid/content/Context;)V
 
     return-void
 .end method
 
-.method private engineUpdate()V
+.method private engineUpdate(Landroid/content/Context;)V
     .locals 9
 
     :try_start_0
@@ -225,7 +225,7 @@
 
     if-eqz v1, :cond_done
 
-    invoke-static {}, Lcom/fear/lift/GameDir;->path()Ljava/lang/String;
+    invoke-static {p1}, Lcom/fear/lift/GameDir;->resolve(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v6
 
@@ -293,7 +293,7 @@
 
     move-result-object v7
 
-    invoke-static {}, Lcom/fear/lift/GameDir;->path()Ljava/lang/String;
+    invoke-static {p1}, Lcom/fear/lift/GameDir;->resolve(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v6
 
